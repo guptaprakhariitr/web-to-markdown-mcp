@@ -1,0 +1,74 @@
+# web-to-markdown-mcp (Citrel Reader)
+
+**When to use it:** whenever your agent needs the text of a public web page, PDF or JavaScript app and has its URL.
+
+**What you get:** the page as clean markdown (main text first, tables kept, menus removed), plus the units charged and left. A browser opens only when the page needs JavaScript. If a page has a bot check, a login, a paywall or a robots.txt rule, your agent gets the reason and a next step. It never gets around those walls, and blocked reads are free.
+
+**Start in one step:** add the server (below). There is no signup step: on first use it signs itself up with a free trial (no forms, no human). No MCP client? `GET https://reader.citrel.ai/r/<url>` returns the page as markdown with no key (free reads a day per network). Example: `curl https://reader.citrel.ai/r/https://example.com`.
+
+**Honest limits:** one URL per call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per key. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
+
+**When not to use it:** web search (you have no URL yet), crawling a whole site in one call, filling forms or clicking, and pages behind a login, a paywall or a bot check. Use another tool for those.
+
+This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.7.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
+
+[![web-to-markdown-mcp MCP server](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp/badges/score.svg)](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp)
+
+This repo holds the small MCP client that is also on npm. It calls the hosted Citrel Reader service: the URLs you read are sent to `reader.citrel.ai`. The service itself is not open source.
+
+## Get started with Claude Code
+
+Paste this into Claude Code (or Cursor):
+
+```text
+Add the Citrel Reader MCP server to this project with `claude mcp add web-to-markdown -- npx -y web-to-markdown-mcp`
+(in Cursor, add it to .cursor/mcp.json instead). Then read https://reader.citrel.ai/llms.txt, use read_page on
+https://example.com to check it works, and tell me my balance with get_balance.
+```
+
+## Set it up
+
+```json
+{ "mcpServers": { "citrel-reader": { "command": "npx", "args": ["-y", "web-to-markdown-mcp"] } } }
+```
+
+### One-click install
+
+| Client | npm server (no key needed) | Remote server (`https://reader.citrel.ai/mcp`, needs a key) |
+|---|---|---|
+| Cursor | [Add to Cursor](https://reader.citrel.ai/install#npm) | [Add to Cursor](https://reader.citrel.ai/install#remote) |
+| VS Code | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22web-to-markdown-mcp%22%5D%7D) | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Freader.citrel.ai%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20YOUR_API_KEY%22%7D%7D) |
+
+The Cursor buttons are on https://reader.citrel.ai/install (READMEs drop `cursor://` links). The remote links install the placeholder `Bearer YOUR_API_KEY`: get a key with `curl -s -X POST https://reader.citrel.ai/v1/agent/signup`, then replace the placeholder in your `mcp.json`.
+
+Remote server, by hand: `{ "url": "https://reader.citrel.ai/mcp", "headers": { "Authorization": "Bearer YOUR_API_KEY" } }` (VS Code also needs `"type": "http"`).
+
+There's no signup step for you. The first time a tool runs, the server signs itself up and gets a key with a free trial. It saves the key and the claim link in `~/.agent-reader/credentials.json` (file mode 600, folder mode 700) and reuses them after a restart.
+
+Would you rather not install anything? Use the remote server at `https://reader.citrel.ai/mcp` with the header `Authorization: Bearer <api_key>`. Setup for each client is in the [docs](https://reader.citrel.ai/docs#mcp).
+
+| Env | What it does |
+|---|---|
+| `READER_API_KEY` | Optional. Uses this key. It wins over the saved file and is never written to disk. |
+| `READER_CREDENTIALS_FILE` | Optional. Saves the key somewhere else. |
+| `READER_API_URL` | Optional. The API base URL (default `https://reader.citrel.ai`). A saved key is only used with the URL it was made for. |
+
+## Tools
+
+| Tool | What it does | Cost |
+|---|---|---|
+| `read_page` `{url, render, max_chars, offset, include_images, wait_ms}` | Returns the page as markdown. `render` is `auto` (default), `never` or `always`. `wait_ms` (0 to 10,000) waits for text that a script adds later (rendered reads only, same price). Long pages come in parts of `max_chars` (default 100,000), and the answer gives you the next `offset`. `BLOCKED (...)` means a wall: don't retry, follow the next step. npm package pages and Stack Overflow questions are read through their official APIs. | Plain page 1 unit, PDF 1, rendered page 2. Other parts of the same page within 10 minutes: 0. Blocked, failed or empty: 0 (first 100 a day). |
+| `get_balance` | Units left, whether the account is claimed, and the account link for your user. | Free |
+| `buy_credits` `{pack}` | A payment link (`checkout_url`) and the account link (`claim_url`) for your user. It doesn't pay by itself. Until payments open it says so (`payments_in_review`): tell your user and don't retry today. | Free |
+
+Tool annotations: `read_page` and `get_balance` are read-only (`readOnlyHint: true`). `buy_credits` isn't read-only and is open-world, because it creates a payment link. Server card: https://reader.citrel.ai/.well-known/mcp.json
+
+## Try it on Glama
+
+The [Glama listing](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp) shows the server's tools and quality score, and lets you try it in the MCP Inspector before you install it.
+
+## Pricing
+
+You won't see any payment prompts until the free pages run out. Then the tools tell you, with the account link for your user. 1,000 units = $1 (plain pages). Packs: starter $10 = 10,000 units, growth $50 = 55,000, scale $200 = 240,000. There's no subscription, and credits don't expire. Only a person can pay, on a hosted checkout page.
+
+Docs for agents: https://reader.citrel.ai/llms.txt · OpenAPI: https://reader.citrel.ai/openapi.json · Terms: https://reader.citrel.ai/terms · Contact: reachout@citrel.ai

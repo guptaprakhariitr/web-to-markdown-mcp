@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.mcp.json
+*.pem
+*.key
+*.p8
+*.p12
+*service-account*.json
+credentials.json
+.DS_Store

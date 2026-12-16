@@ -1,0 +1,50 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.guptaprakhariitr/web-to-markdown-mcp",
+  "title": "Citrel Reader",
+  "description": "Citrel Reader: any public web page, PDF or JS app as clean markdown. Start with one GET, no key.",
+  "version": "0.7.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "web-to-markdown-mcp",
+      "version": "0.7.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "READER_API_KEY",
+          "description": "Optional. API key. Without it the server reuses ~/.agent-reader/credentials.json or signs up once with a free trial.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "READER_API_URL",
+          "description": "Optional. API base URL.",
+          "isRequired": false
+        },
+        {
+          "name": "READER_CREDENTIALS_FILE",
+          "description": "Optional. Where to save the key (default ~/.agent-reader/credentials.json, mode 600).",
+          "isRequired": false
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://reader.citrel.ai/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <api_key> (get a key: POST https://reader.citrel.ai/v1/agent/signup). Not needed with OAuth: connector clients sign in on https://reader.citrel.ai/oauth/authorize.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "websiteUrl": "https://reader.citrel.ai/"
+}

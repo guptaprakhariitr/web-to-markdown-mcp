@@ -3,12 +3,16 @@
   "name": "io.github.guptaprakhariitr/web-to-markdown-mcp",
   "title": "Citrel Reader",
   "description": "Citrel Reader: any public web page, PDF or JS app as clean markdown. Start with one GET, no key.",
-  "version": "0.7.0",
+  "repository": {
+    "url": "https://github.com/guptaprakhariitr/web-to-markdown-mcp",
+    "source": "github"
+  },
+  "version": "0.7.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "web-to-markdown-mcp",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "transport": {
         "type": "stdio"
       },

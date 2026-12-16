@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const API = (process.env.READER_API_URL || 'https://reader.citrel.ai').replace(/\/$/, '');
 const UA = `web-to-markdown-mcp/${VERSION}`;
 const CRED_FILE = process.env.READER_CREDENTIALS_FILE || path.join(os.homedir(), '.agent-reader', 'credentials.json');

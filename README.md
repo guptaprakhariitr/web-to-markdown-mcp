@@ -34,18 +34,18 @@ https://example.com to check it works, and tell me my balance with get_balance.
 
 ### One-click install
 
-| Client | npm server (no key needed) | Remote server (`https://reader.citrel.ai/mcp`, needs a key) |
+| Client | npm server (no key needed) | Remote server (`https://reader.citrel.ai/mcp`, 20 free reads a day with no key) |
 |---|---|---|
 | Cursor | [Add to Cursor](https://reader.citrel.ai/install#npm) | [Add to Cursor](https://reader.citrel.ai/install#remote) |
-| VS Code | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22web-to-markdown-mcp%22%5D%7D) | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Freader.citrel.ai%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20YOUR_API_KEY%22%7D%7D) |
+| VS Code | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22web-to-markdown-mcp%22%5D%7D) | [Add to VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=citrel-reader&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Freader.citrel.ai%2Fmcp%22%7D) |
 
-The Cursor buttons are on https://reader.citrel.ai/install (READMEs drop `cursor://` links). The remote links install the placeholder `Bearer YOUR_API_KEY`: get a key with `curl -s -X POST https://reader.citrel.ai/v1/agent/signup`, then replace the placeholder in your `mcp.json`.
+The Cursor buttons are on https://reader.citrel.ai/install (READMEs drop `cursor://` links). The remote links work without a key. When the free reads for the day run out, your client asks you to sign in.
 
-Remote server, by hand: `{ "url": "https://reader.citrel.ai/mcp", "headers": { "Authorization": "Bearer YOUR_API_KEY" } }` (VS Code also needs `"type": "http"`).
+Remote server, by hand: `{ "url": "https://reader.citrel.ai/mcp" }` (VS Code also needs `"type": "http"`). To use a key, add `"headers": { "Authorization": "Bearer YOUR_API_KEY" }`; get one with `curl -s -X POST https://reader.citrel.ai/v1/agent/signup`.
 
 There's no signup step for you. The first time a tool runs, the server signs itself up and gets a key with a free trial. It saves the key and the claim link in `~/.agent-reader/credentials.json` (file mode 600, folder mode 700) and reuses them after a restart.
 
-Would you rather not install anything? Use the remote server at `https://reader.citrel.ai/mcp` with the header `Authorization: Bearer <api_key>`. Setup for each client is in the [docs](https://reader.citrel.ai/docs#mcp).
+Would you rather not install anything? Use the remote server at `https://reader.citrel.ai/mcp`. It needs no key for the free reads each day. Setup for each client is in the [docs](https://reader.citrel.ai/docs#mcp).
 
 | Env | What it does |
 |---|---|

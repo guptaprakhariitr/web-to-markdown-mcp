@@ -1,6 +1,6 @@
 {
   "name": "web-to-markdown-mcp",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Citrel Reader: use it whenever your agent needs the text of a public web page, PDF or JavaScript app. Returns clean markdown with tables kept. No setup: it signs itself up on first use (free trial, no forms). Reports bot checks, logins, paywalls and robots.txt with a reason (never bypasses them). Not for web search or whole-site crawls. Tools read_page, get_balance, buy_credits. Not the PyPI package of the same name.",
   "type": "module",
   "bin": {
@@ -22,13 +22,28 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "markdown",
+    "web-to-markdown",
+    "url-to-markdown",
+    "html-to-markdown",
+    "pdf-to-markdown",
+    "pdf",
     "web-reader",
+    "read-webpage",
+    "web-fetch",
+    "fetch",
+    "scraper",
     "llm",
     "agents",
+    "ai-agent",
     "rag",
-    "citrel-reader",
-    "web-to-markdown"
+    "claude",
+    "cursor",
+    "firecrawl-alternative",
+    "jina-reader-alternative",
+    "citrel-reader"
   ],
   "license": "MIT",
   "dependencies": {

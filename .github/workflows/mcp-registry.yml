@@ -1,0 +1,36 @@
+# Publishes server.json to the official MCP registry. No secrets: GitHub OIDC proves the repo owner.
+# Runs on a version tag (after the npm publish) or by hand. Skips a version the registry already has.
+name: Publish to MCP registry
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions
+        id: v
+        run: |
+          V=$(jq -r .version server.json)
+          N=$(jq -r .name server.json)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            [ "$(npm view web-to-markdown-mcp@$V version 2>/dev/null)" = "$V" ] && break
+            echo "npm does not have $V yet; waiting"; sleep 30
+          done
+          HAVE=$(curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=$N" | jq -r --arg v "$V" '[.servers[].server.version] | index($v) != null')
+          echo "have=$HAVE" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        if: steps.v.outputs.have != 'true'
+        run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+      - name: Already published
+        if: steps.v.outputs.have == 'true'
+        run: echo "Version ${{ steps.v.outputs.version }} is already in the MCP registry."

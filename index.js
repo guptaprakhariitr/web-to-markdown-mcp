@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.7.1';
+const VERSION = '0.8.0';
 const API = (process.env.READER_API_URL || 'https://reader.citrel.ai').replace(/\/$/, '');
 const UA = `web-to-markdown-mcp/${VERSION}`;
 const CRED_FILE = process.env.READER_CREDENTIALS_FILE || path.join(os.homedir(), '.agent-reader', 'credentials.json');
@@ -109,19 +109,23 @@ server.registerTool(
       offset: z.number().int().min(0).optional().describe('Where to start in the page markdown. Pass next_offset from the last answer to read the next part; parts of a page read in the last 10 minutes are free.'),
       include_images: z.boolean().optional().describe('Keep decorative images (those with empty alt text). Default false, which saves tokens.'),
       wait_ms: z.number().int().min(0).max(10000).optional().describe('Rendered reads only: once the page goes idle, wait up to this many ms for text that a script adds later. Same price. Default: a short automatic wait.'),
+      pages: z.string().max(200).optional().describe('PDFs only: the pages to return, such as "3", "3-7" or "1,4,9-12". Same price as the whole PDF.'),
+      extract: z.array(z.enum(['links', 'tables'])).max(2).optional().describe('Also return the links (text and URL) and/or the tables (headers and rows) of the page as data. Same price.'),
     },
     annotations: { title: 'Read a web page as markdown', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
-  async ({ url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs }) => {
+  async ({ url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract }) => {
     try {
-      const { status, body: r } = await call('/v1/read', { method: 'POST', body: { url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs } });
+      const { status, body: r } = await call('/v1/read', { method: 'POST', body: { url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract } });
       if (r.ok) {
         const more = r.next_offset != null ? `Part ${r.offset}-${r.offset + r.chars} of ${r.total_chars} characters. For the next part call read_page again with offset=${r.next_offset} (free within 10 minutes).` : '';
         const notes = [more, `Mode: ${r.mode}${r.source ? ` (official API: ${r.source})` : ''}, ${r.units_charged} units, ${r.balance_units} left.`, lowBalanceHint(r)].filter(Boolean).join(' ');
         // The markdown usually starts with the page heading already: print the title only when it does not.
         const md = String(r.markdown || '');
         const head = r.title && !/^#{1,2} /.test(md.trimStart()) ? `Title: ${r.title}\n` : '';
-        return text(`${head}Source: ${r.finalUrl || r.url}\n${notes}\n\n${md}`);
+        const data = [r.pages_note, r.links ? `Links (${r.links.length}):\n${r.links.map((l) => `- ${l.text || '(no text)'}: ${l.url}`).join('\n')}` : '',
+          r.tables ? `Tables (${r.tables.length}) as JSON:\n${JSON.stringify(r.tables)}` : ''].filter(Boolean).join('\n\n');
+        return text(`${head}Source: ${r.finalUrl || r.url}\n${notes}\n\n${md}${data ? `\n\n---\n${data}` : ''}`);
       }
       if (r.blocked) return text(`BLOCKED (${r.blocked.reason}): ${r.blocked.next_step} No units were charged.`);
       if (status === 402) {

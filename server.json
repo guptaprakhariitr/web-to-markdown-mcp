@@ -7,12 +7,12 @@
     "url": "https://github.com/guptaprakhariitr/web-to-markdown-mcp",
     "source": "github"
   },
-  "version": "0.7.2",
+  "version": "0.8.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "web-to-markdown-mcp",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "transport": {
         "type": "stdio"
       },

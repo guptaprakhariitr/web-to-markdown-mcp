@@ -6,6 +6,8 @@
 
 **Start in one step:** add the server (below). There is no signup step: on first use it signs itself up with a free trial (no forms, no human). No MCP client? `GET https://reader.citrel.ai/r/<url>` returns the page as markdown with no key (free reads a day per network). Example: `curl https://reader.citrel.ai/r/https://example.com`.
 
+**Price:** free reads each day without a key, then a free trial key, then pay per use: $1 per 1,000 pages or PDFs ($2 per 1,000 when a page needs a browser). One-time packs from $10, no subscription.
+
 **Honest limits:** one URL per call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per trial key, 5 after the first payment. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
 
 **When not to use it:** web search (you have no URL yet), crawling a whole site in one call, filling forms or clicking, and pages behind a login, a paywall or a bot check. Use another tool for those.

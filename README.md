@@ -12,7 +12,7 @@
 
 **When not to use it:** web search (you have no URL yet), crawling a whole site in one call, filling forms or clicking, and pages behind a login, a paywall or a bot check. Use another tool for those.
 
-This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.8.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
+This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.8.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Comparison with other readers on 24 public pages (open code): https://github.com/guptaprakhariitr/url-to-markdown-facts-benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
 
 [![web-to-markdown-mcp MCP server](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp/badges/score.svg)](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp)
 

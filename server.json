@@ -7,7 +7,7 @@
     "url": "https://github.com/guptaprakhariitr/web-to-markdown-mcp",
     "source": "github"
   },
-  "version": "0.8.0",
+  "version": "0.8.1",
   "packages": [
     {
       "registryType": "npm",
@@ -32,6 +32,23 @@
           "name": "READER_CREDENTIALS_FILE",
           "description": "Optional. Where to save the key (default ~/.agent-reader/credentials.json, mode 600).",
           "isRequired": false
+        }
+      ]
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "citrel-reader",
+      "version": "0.2.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CITREL_READER_API_KEY",
+          "description": "Optional. API key. Without it the server uses the free daily reads, then signs up once with a free trial.",
+          "isRequired": false,
+          "isSecret": true
         }
       ]
     }

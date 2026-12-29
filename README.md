@@ -8,9 +8,9 @@
 
 **Price:** free reads each day without a key, then a free trial key, then pay per use: $1 per 1,000 pages or PDFs ($2 per 1,000 when a page needs a browser). One-time packs from $10, no subscription.
 
-**Honest limits:** one URL per call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per trial key, 5 after the first payment. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
+**Limits:** one URL per call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per trial key, 5 after the first payment. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
 
-**When not to use it:** web search (you have no URL yet), crawling a whole site in one call, filling forms or clicking, and pages behind a login, a paywall or a bot check. Use another tool for those.
+**Scope:** you give it a public URL. No URL yet? Let your agent search first, then read the results here. A page behind a login, a paywall or a bot check comes back free, with the reason.
 
 This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.8.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Comparison with other readers on 24 public pages (open code): https://github.com/guptaprakhariitr/url-to-markdown-facts-benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
 

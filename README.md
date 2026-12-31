@@ -15,6 +15,8 @@
 This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.9.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Comparison with other readers on 24 public pages (open code): https://github.com/guptaprakhariitr/url-to-markdown-facts-benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
 
 [![web-to-markdown-mcp MCP server](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp/badges/score.svg)](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-guptaprakhariitr-web-to-markdown-mcp-f05b6592/badge.svg)](https://www.tensorblock.co/mcp/servers/github-guptaprakhariitr-web-to-markdown-mcp-f05b6592)
+
 
 This repo holds the small MCP client that is also on npm. It calls the hosted Citrel Reader service: the URLs you read are sent to `reader.citrel.ai`. The service itself is not open source.
 

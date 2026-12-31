@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // web-to-markdown-mcp (Citrel Reader): MCP server (stdio) for https://reader.citrel.ai. serverInfo.name: citrel-reader.
-// Tools: read_page, get_balance, buy_credits.
+// Tools: read_page, read_pages, get_balance, buy_credits.
 // Key: READER_API_KEY wins. Else the key saved in ~/.agent-reader/credentials.json (mode 600) is reused.
 // Else the server signs up once (free trial), and saves the key and the claim link for the human.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const API = (process.env.READER_API_URL || 'https://reader.citrel.ai').replace(/\/$/, '');
 const UA = `web-to-markdown-mcp/${VERSION}`;
 const CRED_FILE = process.env.READER_CREDENTIALS_FILE || path.join(os.homedir(), '.agent-reader', 'credentials.json');
@@ -110,15 +110,16 @@ server.registerTool(
       include_images: z.boolean().optional().describe('Keep decorative images (those with empty alt text). Default false, which saves tokens.'),
       wait_ms: z.number().int().min(0).max(10000).optional().describe('Rendered reads only: once the page goes idle, wait up to this many ms for text that a script adds later. Same price. Default: a short automatic wait.'),
       pages: z.string().max(200).optional().describe('PDFs only: the pages to return, such as "3", "3-7" or "1,4,9-12". Same price as the whole PDF.'),
+      find: z.string().min(1).max(100).optional().describe('Only the passages with this word or phrase, with their positions, instead of the whole page. Good for long PDFs. Same price, and another find on the same page within 10 minutes is free.'),
       extract: z.array(z.enum(['links', 'tables'])).max(2).optional().describe('Also return the links (text and URL) and/or the tables (headers and rows) of the page as data. Same price.'),
     },
     annotations: { title: 'Read a web page as markdown', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
-  async ({ url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract }) => {
+  async ({ url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract, find }) => {
     try {
-      const { status, body: r } = await call('/v1/read', { method: 'POST', body: { url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract } });
+      const { status, body: r } = await call('/v1/read', { method: 'POST', body: { url, render, max_chars: maxChars, offset, include_images: includeImages, wait_ms: waitMs, pages, extract, find } });
       if (r.ok) {
-        const more = r.next_offset != null ? `Part ${r.offset}-${r.offset + r.chars} of ${r.total_chars} characters. For the next part call read_page again with offset=${r.next_offset} (free within 10 minutes).` : '';
+        const more = r.next_offset != null && r.find ? `More matches follow: call read_page again with the same find and offset=${r.next_offset} (free within 10 minutes).` : r.next_offset != null ? `Part ${r.offset}-${r.offset + r.chars} of ${r.total_chars} characters. For the next part call read_page again with offset=${r.next_offset} (free within 10 minutes).` : '';
         const notes = [more, `Mode: ${r.mode}${r.source ? ` (official API: ${r.source})` : ''}, ${r.units_charged} units, ${r.balance_units} left.`, lowBalanceHint(r)].filter(Boolean).join(' ');
         // The markdown usually starts with the page heading already: print the title only when it does not.
         const md = String(r.markdown || '');
@@ -137,6 +138,39 @@ server.registerTool(
     } catch (e) {
       return text(`Reader unavailable: ${e.message}`, true);
     }
+  },
+);
+
+server.registerTool(
+  'read_pages',
+  {
+    title: 'Read up to 5 pages at once',
+    description: 'Use this when you need several pages: up to 5 URLs in one call, each returned as markdown. '
+      + 'Same price as reading them one by one; with bought credits they are read in parallel.',
+    inputSchema: {
+      urls: z.array(z.string().url()).min(1).max(5).describe('1 to 5 page URLs.'),
+      render: z.enum(['auto', 'always', 'never']).default('auto').describe('Same as read_page.'),
+      max_chars: z.number().int().min(1).max(500000).optional().describe('The most characters per page (default 100000).'),
+      pages: z.string().max(200).optional().describe('PDFs only: pages to return, such as "1-3".'),
+      find: z.string().min(1).max(100).optional().describe('Only the passages with this word or phrase, from each page.'),
+      extract: z.array(z.enum(['links', 'tables'])).max(2).optional().describe('Also return links and/or tables as data.'),
+    },
+    annotations: { title: 'Read up to 5 pages at once', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  async ({ urls, render, max_chars: maxChars, pages, extract, find }) => {
+    try {
+      const { status, body } = await call('/v1/read_pages', { method: 'POST', body: { urls, render, max_chars: maxChars, pages, extract, find } });
+      if (!body?.results) return text(`Read failed (${body?.error?.code || `http_${status}`}): ${body?.error?.message || `HTTP ${status}`}${status === 402 ? ' Call the buy_credits tool to get a payment link for your user.' : ''}${tellLine(body)}`, true);
+      const parts = body.results.map((r, i) => {
+        if (r.ok) {
+          const data = [r.links ? `Links as JSON:\n${JSON.stringify(r.links)}` : '', r.tables ? `Tables as JSON:\n${JSON.stringify(r.tables)}` : ''].filter(Boolean).join('\n\n');
+          return `## ${i + 1}. ${r.title || r.finalUrl || r.url}\nSource: ${r.finalUrl || r.url} (${r.units_charged} units${r.next_offset != null ? `, more text: call read_page with offset=${r.next_offset}` : ''})\n\n${r.markdown || ''}${data ? `\n\n${data}` : ''}`;
+        }
+        if (r.blocked) return `## ${i + 1}. ${r.url}\nBLOCKED (${r.blocked.reason}): ${r.blocked.next_step}`;
+        return `## ${i + 1}. ${r.url}\nFailed (${r.error?.code || r.http_status}): ${r.error?.message || ''}`;
+      });
+      return text(`${body.results.length} pages, ${body.units_charged} units, ${body.balance_units ?? '?'} left.\n\n${parts.join('\n\n---\n\n')}`);
+    } catch (e) { return text(`Reader unavailable: ${e.message}`, true); }
   },
 );
 

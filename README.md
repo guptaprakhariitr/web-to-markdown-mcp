@@ -8,11 +8,11 @@
 
 **Price:** free reads each day without a key, then a free trial key, then pay per use: $1 per 1,000 pages or PDFs ($2 per 1,000 when a page needs a browser). One-time packs from $10, no subscription.
 
-**Limits:** one URL per call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per trial key, 5 after the first payment. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
+**Limits:** 1 URL per `read_page` call, up to 5 per `read_pages` call; up to 500,000 characters per answer (longer pages come in parts); 1 read at once per trial key, 5 after the first payment. A person is needed only when the free reads run out: then the tools give one sentence to pass to them, with the account link.
 
 **Scope:** you give it a public URL. No URL yet? Let your agent search first, then read the results here. A page behind a login, a paywall or a bot check comes back free, with the reason.
 
-This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.8.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Comparison with other readers on 24 public pages (open code): https://github.com/guptaprakhariitr/url-to-markdown-facts-benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
+This is the MCP server for [Citrel Reader](https://reader.citrel.ai/). Version 0.9.0. The MCP server name (`serverInfo.name`) is `citrel-reader`. Heads-up: a different PyPI package is also called `web-to-markdown-mcp`. That one isn't ours; this is the npm package. Measured pass rates and read times: https://reader.citrel.ai/benchmark. Comparison with other readers on 24 public pages (open code): https://github.com/guptaprakhariitr/url-to-markdown-facts-benchmark. Instructions for agents: https://reader.citrel.ai/for-agents.
 
 [![web-to-markdown-mcp MCP server](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp/badges/score.svg)](https://glama.ai/mcp/servers/guptaprakhariitr/web-to-markdown-mcp)
 
@@ -61,11 +61,12 @@ Would you rather not install anything? Use the remote server at `https://reader.
 
 | Tool | What it does | Cost |
 |---|---|---|
-| `read_page` `{url, render, max_chars, offset, include_images, wait_ms, pages, extract}` | Returns the page as markdown. `render` is `auto` (default), `never` or `always`. `wait_ms` (0 to 10,000) waits for text that a script adds later (rendered reads only, same price). Long pages come in parts of `max_chars` (default 100,000), and the answer gives you the next `offset`. `pages` (PDFs only, such as `"3-7"`) returns only those pages. `extract: ["links", "tables"]` also returns links and tables as data, same price. `BLOCKED (...)` means a wall: don't retry, follow the next step. npm packages, Stack Overflow questions, GitHub files, issues and pull requests, and crates.io crates are read through their official APIs. | Plain page 1 unit, PDF 1, rendered page 2. Other parts of the same page within 10 minutes: 0. Blocked, failed or empty: 0 (first 100 a day). |
+| `read_page` `{url, render, max_chars, offset, include_images, wait_ms, pages, find, extract}` | Returns the page as markdown. `render` is `auto` (default), `never` or `always`. `wait_ms` (0 to 10,000) waits for text that a script adds later (rendered reads only, same price). Long pages come in parts of `max_chars` (default 100,000), and the answer gives you the next `offset`. `pages` (PDFs only, such as `"3-7"`) returns only those pages. `find` returns only the passages with a word or phrase, with their positions; another `find` on the same page within 10 minutes is free. `extract: ["links", "tables"]` also returns links and tables as data, same price. `BLOCKED (...)` means a wall: don't retry, follow the next step. npm packages, Stack Overflow questions, GitHub files, issues and pull requests, and crates.io crates are read through their official APIs. | Plain page 1 unit, PDF 1, rendered page 2. Other parts of the same page within 10 minutes: 0. Blocked, failed or empty: 0 (first 100 a day). |
+| `read_pages` `{urls, render, max_chars, pages, find, extract}` | Up to 5 URLs in one call, web pages and PDFs mixed. Each comes back as markdown, or only the passages with `find`. A page that fails says why; the others still arrive. | Same as `read_page`, for each page |
 | `get_balance` | Units left, whether the account is claimed, and the account link for your user. | Free |
 | `buy_credits` `{pack}` | A payment link (`checkout_url`) and the account link (`claim_url`) for your user. It doesn't pay by itself. Until payments open it says so (`payments_in_review`): tell your user and don't retry today. | Free |
 
-Tool annotations: `read_page` and `get_balance` are read-only (`readOnlyHint: true`). `buy_credits` isn't read-only and is open-world, because it creates a payment link. Server card: https://reader.citrel.ai/.well-known/mcp.json
+Tool annotations: `read_page`, `read_pages` and `get_balance` are read-only (`readOnlyHint: true`). `buy_credits` isn't read-only and is open-world, because it creates a payment link. Server card: https://reader.citrel.ai/.well-known/mcp.json
 
 ## Try it on Glama
 
